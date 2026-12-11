@@ -1,0 +1,47 @@
+---
+- name: Globale Git-Konfiguration für existierende Benutzer setzen
+  hosts: localhost
+  become: true
+  vars:
+    git_users:
+      - name: "bethkep"
+        full_name: "Peter Bethke"
+        email: "peter@bethke-online.de"
+
+  tasks:
+    - name: Sicherstellen, dass Git installiert ist
+      ansible.builtin.package:
+        name: git
+        state: present
+
+    - name: Alle lokalen Systembenutzer auslesen
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Git user.name konfigurieren
+      community.general.git_config:
+        name: user.name
+        value: "{{ item.full_name }}"
+        scope: global
+      become_user: "{{ item.name }}"
+      loop: "{{ git_users }}"
+      when: item.name in ansible_facts.getent_passwd
+
+    - name: Git user.email konfigurieren
+      community.general.git_config:
+        name: user.email
+        value: "{{ item.email }}"
+        scope: global
+      become_user: "{{ item.name }}"
+      loop: "{{ git_users }}"
+      when: item.name in ansible_facts.getent_passwd
+
+    - name: Standard-Branch auf 'main' setzen
+      community.general.git_config:
+        name: init.defaultBranch
+        value: main
+        scope: global
+      become_user: "{{ item.name }}"
+      loop: "{{ git_users }}"
+      when: item.name in ansible_facts.getent_passwd
+

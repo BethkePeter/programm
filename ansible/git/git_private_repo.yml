@@ -1,0 +1,59 @@
+---
+- name: Privates Git-Repository über SSH bereitstellen
+  hosts: localhost
+  become: true
+  vars:
+    repo_url: "git@github.com:BethkePeter/programm.git"
+    repo_dest: "/home/bethkep/programm"
+    repo_branch: "main"
+    repo_owner: "bethkep"
+    ssh_key_path: "/home/bethkep/.ssh/id_ed25519_deploy"
+
+  tasks:
+    - name: Sicherstellen, dass Git und OpenSSH installiert sind
+      ansible.builtin.package:
+        name:
+          - git
+          - openssh-client
+        state: present
+
+    - name: .ssh-Verzeichnis für den Benutzer anlegen
+      ansible.builtin.file:
+        path: "/home/{{ repo_owner }}/.ssh"
+        state: directory
+        owner: "{{ repo_owner }}"
+        group: "{{ repo_owner }}"
+        mode: "0700"
+
+    - name: Ed25519 SSH-Schlüsselpaar für das Repository erzeugen
+      community.crypto.openssh_keypair:
+        path: "{{ ssh_key_path }}"
+        type: ed25519
+        owner: "{{ repo_owner }}"
+        group: "{{ repo_owner }}"
+        mode: "0600"
+      register: ssh_key_result
+
+    - name: Öffentlichen SSH-Schlüssel ausgeben (für Git-Hosting hinterlegen)
+      ansible.builtin.debug:
+        msg: "Bitte diesen Public Key als Deploy Key beim Git-Anbieter hinterlegen:\n{{ ssh_key_result.public_key }}"
+
+    - name: Zielverzeichnis anlegen und Besitzer setzen
+      ansible.builtin.file:
+        path: "{{ repo_dest }}"
+        state: directory
+        owner: "{{ repo_owner }}"
+        group: "{{ repo_owner }}"
+        mode: "0755"
+
+    - name: Privates Repository über SSH klonen oder aktualisieren
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ repo_dest }}"
+        version: "{{ repo_branch }}"
+        key_file: "{{ ssh_key_path }}"
+        accept_hostkey: true
+        update: true
+      become_user: "{{ repo_owner }}"
+      when: true # Auf 'true' setzen, sobald der Public Key beim Git-Anbieter hinterlegt ist
+

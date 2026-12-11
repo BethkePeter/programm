@@ -1,0 +1,32 @@
+---
+- name: Git-Repository auf Zielsystem bereitstellen
+  hosts: localhost
+  become: true
+  vars:
+    repo_url: "https://github.com"
+    repo_dest: "/home/bethkep/programm"
+    repo_branch: "main"
+    repo_owner: "bethkep"
+
+  tasks:
+    - name: Sicherstellen, dass Git installiert ist
+      ansible.builtin.package:
+        name: git
+        state: present
+
+    - name: Zielverzeichnis anlegen und Besitzer setzen
+      ansible.builtin.file:
+        path: "{{ repo_dest }}"
+        state: directory
+        owner: "{{ repo_owner }}"
+        group: "{{ repo_owner }}"
+        mode: "0755"
+
+    - name: Repository klonen oder aktualisieren
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ repo_dest }}"
+        version: "{{ repo_branch }}"
+        update: true
+      become_user: "{{ repo_owner }}"
+

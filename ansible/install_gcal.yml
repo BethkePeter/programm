@@ -1,0 +1,13 @@
+---
+- name: gcal auf Kubuntu installieren
+  hosts: localhost
+  connection: local
+  become: true
+
+  tasks:
+    - name: Paket-Cache aktualisieren und gcal installieren
+      ansible.builtin.apt:
+        name: gcal
+        state: present
+        update_cache: true
+

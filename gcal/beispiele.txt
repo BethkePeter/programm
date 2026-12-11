@@ -1,0 +1,19 @@
+# Jahreskalender mit Bayerischen Feiertage
+gcal -q DE_BY 2027
+
+# Termine für die nächsten 7 Tage
+# Zeigt aber die wiederkehrenden Termin auf einen Wochentag nicht
+gcal -f ./termine.txt -cdl7+
+
+# Zeigt die aktuelle Woche an, auch die wiederholenden Wochentag termine
+gcal -f ./termine.txt -cw
+
+# Zeigt die Termine fürs nächste Jahr, ohne Wochentag wiederholungen
+gcal -f ./termine.txt -cy -n 2027
+gcal -f ./termine.txt -cy -n $(date -d "+1 year" +%Y)
+
+
+
+20261211 Peter 9:00 ein Einzeltermin
+00001201 Peter Geburtstag wird %B1990 %i1990
+000000mon Training (16:00 Uhr) ein Termin immer am Montag, wird nicht mit allen aufrufen angezeigt

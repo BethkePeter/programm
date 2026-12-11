@@ -1,0 +1,11 @@
+00001224 Heiligabend
+00000101 Neujahr
+#include "geburtstage.txt"
+#include "training.txt"
+20261211 Peter Fußpflege um 09:00 Uhr
+20261212 Peter Wasserwacht Ehren Abend 
+20261213 Rosas Glück 10:00 Uhr für drei Personen
+20261214 Peter treffen mit den exMSU Kollegen
+20270121 Peter Fußpflege um 09:00 Uhr	
+
+

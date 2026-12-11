@@ -1,0 +1,23 @@
+---
+- name: Vim-Konfiguration für mehrere Benutzer anpassen
+  hosts: all
+  become: true
+  vars:
+    target_users:
+      - "anna"
+      - "max"
+      - "lukas"
+
+  tasks:
+    - name: Cursor-Position beim Öffnen von Dateien in ~/.vimrc merken
+      ansible.builtin.lineinfile:
+        path: "/home/{{ item }}/.vimrc"
+        regexp: '^"?\s*au BufReadPost \* if line\("\x27\\""\) > 1 && line\("\x27\\""\) <= line\("\$"\) \| exe "normal! g\x27\\"" \| endif'
+        line: 'au BufReadPost * if line("''\"") > 1 && line("''\"") <= line("$") | exe "normal! g''\"" | endif'
+        state: present
+        create: true
+        owner: "{{ item }}"
+        group: "{{ item }}"
+        mode: "0644"
+      loop: "{{ target_users }}"
+

@@ -1,0 +1,28 @@
+---
+- name: Vim-Konfiguration nur für existierende Benutzer anpassen
+  hosts: all
+  become: true
+  vars:
+    target_users:
+      - "anna"
+      - "max"
+      - "lukas"
+
+  tasks:
+    - name: Alle lokalen Systembenutzer auslesen
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Cursor-Position beim Öffnen von Dateien in ~/.vimrc merken
+      ansible.builtin.lineinfile:
+        path: "{{ ansible_facts.getent_passwd[item][4] }}/.vimrc"
+        regexp: '^"?\s*au BufReadPost \* if line\("\x27\\""\) > 1 && line\("\x27\\""\) <= line\("\$"\) \| exe "normal! g\x27\\"" \| endif'
+        line: 'au BufReadPost * if line("''\"") > 1 && line("''\"") <= line("$") | exe "normal! g''\"" | endif'
+        state: present
+        create: true
+        owner: "{{ item }}"
+        group: "{{ ansible_facts.getent_passwd[item][2] }}"
+        mode: "0644"
+      loop: "{{ target_users }}"
+      when: item in ansible_facts.getent_passwd
+
